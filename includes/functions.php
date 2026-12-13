@@ -32,6 +32,26 @@ function calculateROI($hashRate, $powerCost, $powerUsage, $profitPerDay) {
 }
 
 /**
+ * Dollar text for an ROI result. A loss used to render as "$-7.8" inside a
+ * success banner. The sign stays in front of the currency, and thousands
+ * separators match the coin stats.
+ *
+ * @param mixed $amount
+ * @return string
+ */
+function formatSignedUsd($amount) {
+    if (!is_int($amount) && !is_float($amount)) {
+        return '';
+    }
+    if (!is_finite($amount)) {
+        return '';
+    }
+    $negative = $amount < 0;
+    $text = number_format(abs($amount), 2);
+    return ($negative ? '-$' : '$') . $text;
+}
+
+/**
  * Hash rate, power cost, wattage, and hardware cost must be positive finite numbers.
  * Empty, non-numeric, zero, negative, and non-finite values are rejected.
  *

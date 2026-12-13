@@ -96,7 +96,9 @@ $_POST = [
     'hardwareCost' => '500',
 ];
 $posted = render_calculator();
-assert_true(strpos($posted, '$' . $daily) !== false, "POST missing profit {$daily} for {$coin}");
+assert_true(strpos($posted, formatSignedUsd($daily)) !== false, "POST missing profit " . formatSignedUsd($daily) . " for {$coin}");
+assert_true(strpos($posted, 'alert-success') !== false, 'a gain should stay in the success banner');
+assert_true(strpos($posted, '$-') === false, 'a gain was rendered with the sign after the dollar');
 if ($breakEven !== '') {
     assert_true(strpos($posted, $breakEven . ' days') !== false, "POST missing break-even {$breakEven}");
 }
@@ -150,6 +152,31 @@ assert_true(strpos(input_tag($negative, 'powerCost'), 'value="0"') !== false, 'r
 $unknown = post_invalid(['coin' => 'Not A Listed Coin']);
 assert_true(strpos($unknown, 'Estimated Daily Profit') === false, 'unknown coin still produced a profit');
 assert_true(strpos($unknown, 'Enter a listed coin and positive numbers') !== false, 'unknown coin did not show an error');
+
+// A listed coin with a high power cost is a loss. It used to render as a green "$-7.8".
+$lossDaily = calculateROI(1, 100, 3000, $coins[$coin]['profitability']);
+assert_true($lossDaily < 0, 'loss fixture should be negative for the listed coin');
+$loss = post_invalid(['hashRate' => '1', 'powerCost' => '100', 'powerUsage' => '3000']);
+assert_true(strpos($loss, formatSignedUsd($lossDaily)) !== false, 'loss should show ' . formatSignedUsd($lossDaily));
+assert_true(strpos($loss, '$-') === false, 'loss still has the sign after the dollar');
+assert_true(strpos($loss, 'alert-danger') !== false, 'a loss should not use the success banner');
+assert_true(strpos($loss, 'alert-success') === false, 'a loss still uses the success banner');
+assert_true(strpos($loss, 'days') === false, 'a loss should not show a break-even time');
+
+$overflowDaily = calculateROI(1e308, 0.1, 320, $coins[$coin]['profitability']);
+if (!is_finite($overflowDaily)) {
+    $overflow = post_invalid(['hashRate' => '1e308']);
+    assert_true(strpos($overflow, 'Estimated Daily Profit') === false, 'overflowing hash rate still produced a profit');
+    assert_true(strpos($overflow, 'too large to estimate') !== false, 'overflowing hash rate did not show an error');
+    assert_true(strpos($overflow, '0 days') === false, 'overflowing hash rate showed a 0-day break-even');
+}
+
+assert_true(formatSignedUsd(127.92) === '$127.92', 'positive ROI format changed');
+assert_true(formatSignedUsd(-7.8) === '-$7.80', 'a loss should be -$7.80');
+assert_true(formatSignedUsd(3335.59) === '$3,335.59', 'large ROI should keep a thousands separator');
+assert_true(formatSignedUsd(0.0) === '$0.00', 'zero ROI should stay a dollar amount');
+assert_true(formatSignedUsd(INF) === '', 'non-finite ROI should not be formatted');
+assert_true(formatSignedUsd(NAN) === '', 'NAN ROI should not be formatted');
 
 assert_true(positiveCalculatorNumber('1e2') === 100.0, 'scientific notation should stay a positive number');
 assert_true(positiveCalculatorNumber('INF') === null, 'non-finite numbers should be rejected');

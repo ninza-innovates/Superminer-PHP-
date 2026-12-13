@@ -8,6 +8,7 @@ $hardware = readConfigJson(CONFIG_DIR . '/hardware.json');
 $coins = readConfigJson(CONFIG_DIR . '/coins.json');
 
 $result = '';
+$resultTone = 'success';
 $breakEven = '';
 $error = '';
 $isPost = ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST';
@@ -32,9 +33,17 @@ if ($isPost) {
     if ($hashRate === null || $powerCost === null || $powerUsage === null || $hardwareCost === null || $profitPerDay === null) {
         $error = 'Enter a listed coin and positive numbers for hash rate, power cost, power usage, and hardware cost.';
     } else {
-        $result = calculateROI($hashRate, $powerCost, $powerUsage, $profitPerDay);
-        if ($result > 0) {
-            $breakEven = round($hardwareCost / $result, 1);
+        $profit = calculateROI($hashRate, $powerCost, $powerUsage, $profitPerDay);
+        // An overflowing hashrate used to print "$INF" and a 0-day break-even.
+        if (!is_finite($profit)) {
+            $error = 'Those numbers are too large to estimate a daily profit.';
+        } else {
+            $result = $profit;
+            if ($result > 0) {
+                $breakEven = round($hardwareCost / $result, 1);
+            } elseif ($result < 0) {
+                $resultTone = 'danger';
+            }
         }
     }
 }
@@ -141,8 +150,8 @@ if ($isPost) {
                     </div>
                 <?php endif; ?>
                 <?php if ($result !== ''): ?>
-                    <div class="alert alert-success mt-4 text-center">
-                        <h5>Estimated Daily Profit: <span class="fw-bold text-success">$<?php echo $result; ?></span></h5>
+                    <div class="alert alert-<?php echo $resultTone; ?> mt-4 text-center">
+                        <h5>Estimated Daily Profit: <span class="fw-bold text-<?php echo $resultTone; ?>"><?php echo formatSignedUsd($result); ?></span></h5>
                         <?php if ($breakEven !== ''): ?>
                             <p>Break-Even Time: <span class="fw-bold"><?php echo $breakEven; ?> days</span></p>
                         <?php endif; ?>
