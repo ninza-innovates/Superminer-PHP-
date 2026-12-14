@@ -58,3 +58,6 @@ jobs:
 
       - name: Coin cache refresh test
         run: php tests/coin_cache_refresh_test.php
+
+      - name: Site menu test
+        run: php tests/site_nav_test.php
