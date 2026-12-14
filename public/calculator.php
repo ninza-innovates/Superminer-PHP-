@@ -73,13 +73,13 @@ if ($isPost) {
                 <a class="nav-link active" href="calculator.php">ROI Calculator</a>
             </li>
         </ul>
-        <div class="dropdown d-md-flex d-lg-none">
-            <a class="btn btn-secondary dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-list" viewBox="0 0 16 16">
+        <div class="dropdown d-flex d-lg-none">
+            <button type="button" class="btn btn-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Menu">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-list" viewBox="0 0 16 16" aria-hidden="true">
                     <path fill-rule="evenodd" d="M2.5 12a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5zm0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5zm0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5z"/>
                 </svg>
-            </a>
-            <ul class="dropdown-menu">
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end">
                 <li><a class="dropdown-item" href="./">Top 10 Coins</a></li>
                 <li><a class="dropdown-item active" href="calculator.php">ROI Calculator</a></li>
             </ul>

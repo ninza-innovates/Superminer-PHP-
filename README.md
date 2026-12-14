@@ -82,6 +82,12 @@ CI also checks that a failed WhatToMine refresh keeps a saved coin list:
 php tests/coin_cache_refresh_test.php
 ```
 
+CI also checks that the site menu is available below the desktop breakpoint, including on phones, and that the menu button has an accessible name:
+
+```bash
+php tests/site_nav_test.php
+```
+
 ## Configuration
 
 `includes/config.php` reads a project-root `.env` (INI format, no sections). Copy `.env.example` and keep all five keys. Missing keys make those constants fail at startup.
