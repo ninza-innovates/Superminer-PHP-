@@ -80,6 +80,9 @@ assert_true(strpos($fresh, 'data-power-usage="320"') !== false, 'preset missing 
 foreach (['hashRate', 'powerCost', 'powerUsage', 'hardwareCost'] as $id) {
     $tag = input_tag($fresh, $id);
     assert_true($tag !== '' && strpos($tag, 'value=""') !== false, "GET {$id} should be empty");
+    // step="0.1", step="0.01", and the default step of 1 reject values the
+    // server already calculates, such as 95.55 MH/s, $0.125/kWh, and 320.5 W.
+    assert_true(strpos($tag, 'step="any"') !== false, "{$id} should accept any positive fraction");
 }
 
 $coin = $names[1];
@@ -114,6 +117,24 @@ assert_true($firstPreset !== '' && strpos($firstPreset, ' selected') === false, 
 foreach (['hashRate' => '100', 'powerCost' => '0.1', 'powerUsage' => '320', 'hardwareCost' => '500'] as $id => $value) {
     $tag = input_tag($posted, $id);
     assert_true($tag !== '' && strpos($tag, 'value="' . $value . '"') !== false, "{$id} did not keep {$value}");
+}
+
+$fractionalDaily = calculateROI(95.55, 0.125, 320.5, $coins[$coin]['profitability']);
+$_POST = [
+    'coin' => $coin,
+    'hardware' => '',
+    'hashRate' => '95.55',
+    'powerCost' => '0.125',
+    'powerUsage' => '320.5',
+    'hardwareCost' => '500.25',
+];
+$fractional = render_calculator();
+assert_true(is_finite($fractionalDaily), 'fractional inputs should produce a finite profit');
+assert_true(strpos($fractional, formatSignedUsd($fractionalDaily)) !== false, 'fractional inputs did not calculate ' . formatSignedUsd($fractionalDaily));
+assert_true(strpos($fractional, 'Enter a listed coin and positive numbers') === false, 'fractional inputs were rejected');
+foreach (['hashRate' => '95.55', 'powerCost' => '0.125', 'powerUsage' => '320.5', 'hardwareCost' => '500.25'] as $id => $value) {
+    $tag = input_tag($fractional, $id);
+    assert_true($tag !== '' && strpos($tag, 'value="' . $value . '"') !== false, "{$id} did not keep fractional {$value}");
 }
 
 $_POST['hashRate'] = '1"><script>';
