@@ -125,19 +125,19 @@ if ($isPost) {
                     </div>
                     <div class="col-md-6">
                         <label for="hashRate" class="form-label fw-bold text-secondary">Hash Rate (MH/s)</label>
-                        <input type="number" name="hashRate" id="hashRate" class="form-control" step="0.1" required value="<?php echo htmlspecialchars($fields['hashRate'], ENT_QUOTES); ?>">
+                        <input type="number" name="hashRate" id="hashRate" class="form-control" step="any" required value="<?php echo htmlspecialchars($fields['hashRate'], ENT_QUOTES); ?>">
                     </div>
                     <div class="col-md-6">
                         <label for="powerCost" class="form-label fw-bold text-secondary">Power Cost ($/kWh)</label>
-                        <input type="number" name="powerCost" id="powerCost" class="form-control" step="0.01" required value="<?php echo htmlspecialchars($fields['powerCost'], ENT_QUOTES); ?>">
+                        <input type="number" name="powerCost" id="powerCost" class="form-control" step="any" required value="<?php echo htmlspecialchars($fields['powerCost'], ENT_QUOTES); ?>">
                     </div>
                     <div class="col-md-6">
                         <label for="powerUsage" class="form-label fw-bold text-secondary">Power Usage (W)</label>
-                        <input type="number" name="powerUsage" id="powerUsage" class="form-control" required value="<?php echo htmlspecialchars($fields['powerUsage'], ENT_QUOTES); ?>">
+                        <input type="number" name="powerUsage" id="powerUsage" class="form-control" step="any" required value="<?php echo htmlspecialchars($fields['powerUsage'], ENT_QUOTES); ?>">
                     </div>
                     <div class="col-md-6">
                         <label for="hardwareCost" class="form-label fw-bold text-secondary">Hardware Cost ($)</label>
-                        <input type="number" name="hardwareCost" id="hardwareCost" class="form-control" step="0.01" required value="<?php echo htmlspecialchars($fields['hardwareCost'], ENT_QUOTES); ?>">
+                        <input type="number" name="hardwareCost" id="hardwareCost" class="form-control" step="any" required value="<?php echo htmlspecialchars($fields['hardwareCost'], ENT_QUOTES); ?>">
                     </div>
                     <div class="col-12 text-center">
                         <button type="submit" class="btn btn-primary btn-lg cta-btn">Calculate</button>
