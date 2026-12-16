@@ -63,15 +63,21 @@ if (!is_array($coins)) {
                         $i++;
                         $profitText = formatCoinNumber($data['profitability'] ?? null, 5);
                         $difficultyText = formatCoinNumber($data['difficulty'] ?? null, 10);
+                        // A rejected link used to stay an anchor to "#" with
+                        // target="_blank", so the card opened another copy of
+                        // this page. Keep the summary, but only link a real URL.
+                        $coinHref = httpUrlOrHash($data['link'] ?? null);
+                        $coinIsLink = $coinHref !== '#';
+                        $coinTag = $coinIsLink ? 'a' : 'div';
                         ?>
                         <div class="col-lg-4 col-md-12">
-                            <a class="card coin-card shadow-sm h-100 text-decoration-none" href="<?php echo htmlspecialchars(httpUrlOrHash($data['link'] ?? null), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>" target="_blank" rel="noopener noreferrer" data-coin="<?php echo htmlspecialchars($coin); ?>">
+                            <<?php echo $coinTag; ?> class="card coin-card shadow-sm h-100 text-decoration-none"<?php if ($coinIsLink): ?> href="<?php echo htmlspecialchars($coinHref, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>" target="_blank" rel="noopener noreferrer"<?php endif; ?> data-coin="<?php echo htmlspecialchars($coin); ?>">
                                 <div class="card-body text-center">
                                     <h5 class="card-title text-secondary fw-bold"><?php echo htmlspecialchars($coin); ?></h5>
                                     <p class="card-text text-muted">Profitability: <span class="text-success fw-bold coin-profitability"><?php echo $profitText === null ? 'n/a' : '$' . $profitText . '/day'; ?></span></p>
                                     <p class="card-text text-muted">Difficulty: <span class="fw-bold coin-difficulty"><?php echo $difficultyText === null ? 'n/a' : $difficultyText; ?></span></p>
                                 </div>
-                            </a>
+                            </<?php echo $coinTag; ?>>
                         </div>
                         <?php if ($i === 5): ?>
                             <div class="col-md-12 d-md-block d-sm-block d-lg-none">

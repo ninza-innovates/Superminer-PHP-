@@ -73,6 +73,15 @@ function render_public($script) {
     }
 }
 
+function card_open_tag($html, $coin) {
+    $value = htmlspecialchars($coin, ENT_QUOTES);
+    $pattern = '/<(a|div)\b[^>]*\bdata-coin="' . preg_quote($value, '/') . '"[^>]*>/';
+    if (!preg_match($pattern, $html, $matches)) {
+        return '';
+    }
+    return $matches[1];
+}
+
 function option_tag($html, $coin) {
     $value = htmlspecialchars($coin, ENT_QUOTES);
     $pattern = '/<option\b[^>]*\bvalue="' . preg_quote($value, '/') . '"[^>]*>/';
@@ -131,6 +140,11 @@ try {
             'profitability' => '3',
             'difficulty' => 12,
         ],
+        'MissingCoin' => [
+            'link' => null,
+            'profitability' => '4',
+            'difficulty' => 13,
+        ],
     ];
     if (file_put_contents($cacheFile, json_encode($hostileLinks)) === false) {
         throw new RuntimeException('Could not write hostile coin cache');
@@ -147,6 +161,15 @@ try {
     assert_true(
         strpos($homeHostile, 'data-coin="BadCoin"') !== false,
         'home page dropped the coin whose link was rejected'
+    );
+    assert_true(strpos($homeHostile, 'href="#"') === false, 'rejected coin link still opens a new tab to this page');
+    assert_true(card_open_tag($homeHostile, 'BadCoin') === 'div', 'quoted coin link is still an anchor');
+    assert_true(card_open_tag($homeHostile, 'ScriptCoin') === 'div', 'javascript coin link is still an anchor');
+    assert_true(card_open_tag($homeHostile, 'MissingCoin') === 'div', 'missing coin link is still an anchor');
+    assert_true(card_open_tag($homeHostile, 'AmpCoin') === 'a', 'valid coin should stay a link');
+    assert_true(
+        strpos($homeHostile, 'target="_blank"') !== false,
+        'valid coin link should still open in a new tab'
     );
 
     $calcHostile = render_public('calculator.php');
