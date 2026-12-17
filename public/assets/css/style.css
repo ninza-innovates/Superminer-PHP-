@@ -1,12 +1,18 @@
 body {
     font-family: 'Roboto', sans-serif;
     background-color: #f5f6f5;
-    overflow: hidden;
+}
+
+/* The footer is fixed, so keep a focused coin above it while scrolling. */
+html {
+    scroll-padding-bottom: 12rem;
 }
 
 .hero-section {
     background: linear-gradient(135deg, #007bff, #00c6ff);
-    position: relative;
+    position: sticky;
+    top: 0;
+    z-index: 1030;
     height: 72px;
     display: flex;
     justify-content: space-between;
@@ -156,8 +162,9 @@ footer {
 }
 
 #main-content{
-    margin-left: 0px; 
-    overflow-y: auto;
+    margin-left: 0px;
+    /* Clears the fixed footer when JavaScript has not measured it yet. */
+    padding-bottom: 12rem;
 }
 
 #site-footer {

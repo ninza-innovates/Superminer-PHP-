@@ -133,22 +133,26 @@ if (typeof document !== 'undefined') {
             });
         });
 
-        // Adjust main content height based on footer height
-        function adjustMainContentHeight() {
-            const header = document.getElementById('site-header');
+        // The footer is position:fixed. Locking the list to the viewport
+        // and hiding body overflow left every coin past the fold unreachable
+        // when this script did not run, and hid the last row behind the footer.
+        function reserveFooterSpace() {
             const footer = document.getElementById('site-footer');
             const mainContent = document.getElementById('main-content');
-            if (footer && mainContent) {
-                const footerHeight = footer.offsetHeight;
-                const headerHeight = header.offsetHeight;
-                console.log(`Footer Height: ${footerHeight}px, Header Height: ${headerHeight}px`);
-                mainContent.style.height = `calc(100vh - ${footerHeight}px - ${headerHeight}px)`;
+            if (!footer || !mainContent) {
+                return;
             }
+            const footerHeight = footer.offsetHeight;
+            if (footerHeight <= 0) {
+                return;
+            }
+            const space = footerHeight + 'px';
+            mainContent.style.paddingBottom = space;
+            document.documentElement.style.scrollPaddingBottom = space;
         }
 
-        // Run height adjustment on page load and resize
-        adjustMainContentHeight();
-        window.addEventListener('resize', adjustMainContentHeight);
+        reserveFooterSpace();
+        window.addEventListener('resize', reserveFooterSpace);
 
         // Real-time data polling
         function updateCoinData() {
