@@ -61,3 +61,6 @@ jobs:
 
       - name: Site menu test
         run: php tests/site_nav_test.php
+
+      - name: Footer scroll test
+        run: php tests/footer_scroll_test.php

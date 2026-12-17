@@ -88,6 +88,12 @@ CI also checks that the site menu is available below the desktop breakpoint, inc
 php tests/site_nav_test.php
 ```
 
+CI also checks that the page can scroll past the fixed footer when JavaScript is unavailable:
+
+```bash
+php tests/footer_scroll_test.php
+```
+
 ## Configuration
 
 `includes/config.php` reads a project-root `.env` (INI format, no sections). Copy `.env.example` and keep all five keys. Missing keys make those constants fail at startup.
