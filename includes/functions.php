@@ -52,6 +52,44 @@ function formatSignedUsd($amount) {
 }
 
 /**
+ * Break-even label for a positive daily profit.
+ * One decimal used to print "0 days" once the hardware paid for itself
+ * in under about an hour. Longer paybacks stay in days. A shorter one
+ * is shown in hours, or as under 0.1 hours when even that rounds to zero.
+ *
+ * @param mixed $hardwareCost
+ * @param mixed $dailyProfit
+ * @return string
+ */
+function formatBreakEvenDays($hardwareCost, $dailyProfit) {
+    if (!is_int($hardwareCost) && !is_float($hardwareCost)) {
+        return '';
+    }
+    if (!is_int($dailyProfit) && !is_float($dailyProfit)) {
+        return '';
+    }
+    if (!is_finite($hardwareCost) || !is_finite($dailyProfit) || $dailyProfit <= 0 || $hardwareCost <= 0) {
+        return '';
+    }
+    $days = $hardwareCost / $dailyProfit;
+    if (!is_finite($days) || $days <= 0) {
+        return '';
+    }
+    $roundedDays = round($days, 1);
+    if (is_finite($roundedDays) && $roundedDays > 0) {
+        return $roundedDays . ' days';
+    }
+    $roundedHours = round($days * 24, 1);
+    if (!is_finite($roundedHours) || $roundedHours <= 0) {
+        return 'Under 0.1 hours';
+    }
+    if ($roundedHours === 1.0) {
+        return '1 hour';
+    }
+    return $roundedHours . ' hours';
+}
+
+/**
  * Hash rate, power cost, wattage, and hardware cost must be positive finite numbers.
  * Empty, non-numeric, zero, negative, and non-finite values are rejected.
  *

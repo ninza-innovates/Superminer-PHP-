@@ -106,6 +106,20 @@ if ($breakEven !== '') {
     assert_true(strpos($posted, $breakEven . ' days') !== false, "POST missing break-even {$breakEven}");
 }
 
+// Grin at the 100 MH/s preset pays back a $100 machine in well under an hour.
+// Rounding that to one decimal used to print "0 days".
+$grin = $names[0];
+$grinDaily = calculateROI(100, 0.1, 320, $coins[$grin]['profitability']);
+$fastLabel = formatBreakEvenDays(100.0, $grinDaily);
+assert_true(round(100 / $grinDaily, 1) === 0.0, 'Grin fixture should be a payback that rounds to 0 days');
+assert_true($fastLabel === '0.7 hours', 'a $100 Grin payback should read 0.7 hours, got ' . $fastLabel);
+$fast = post_invalid(['coin' => $grin, 'hashRate' => '100', 'powerCost' => '0.1', 'powerUsage' => '320', 'hardwareCost' => '100']);
+assert_true(strpos($fast, 'Estimated Daily Profit') !== false, 'a short payback dropped the profit');
+assert_true(strpos($fast, formatSignedUsd($grinDaily)) !== false, 'a short payback dropped the dollar amount');
+assert_true(strpos($fast, 'Break-Even Time:') !== false, 'a short payback dropped the break-even line');
+assert_true(strpos($fast, $fastLabel) !== false, 'short payback was not labeled ' . $fastLabel);
+assert_true(strpos($fast, '0 days') === false, 'short payback still says 0 days');
+
 $selected = option_tag($posted, $coin);
 assert_true($selected !== '' && strpos($selected, ' selected') !== false, "posted coin {$coin} is not selected");
 $first = option_tag($posted, $names[0]);
@@ -192,6 +206,14 @@ if (!is_finite($overflowDaily)) {
     assert_true(strpos($overflow, '0 days') === false, 'overflowing hash rate showed a 0-day break-even');
 }
 
+assert_true(formatBreakEvenDays(500.0, 127.92) === '3.9 days', 'a multi-day payback should stay in days');
+assert_true(formatBreakEvenDays(100.0, 3335.59) === '0.7 hours', 'a sub-hour payback should be shown in hours');
+assert_true(formatBreakEvenDays(1.0, 24.0) === '1 hour', 'a one-hour payback should be singular');
+assert_true(formatBreakEvenDays(1.0, 3335.59) === 'Under 0.1 hours', 'a few minutes should not round back to 0');
+assert_true(formatBreakEvenDays(500.0, 0.0) === '', 'zero profit has no break-even');
+assert_true(formatBreakEvenDays(500.0, -7.8) === '', 'a loss has no break-even');
+assert_true(formatBreakEvenDays(INF, 10.0) === '', 'a non-finite hardware cost has no break-even');
+assert_true(formatBreakEvenDays('500', 10.0) === '', 'a string cost is not a break-even amount');
 assert_true(formatSignedUsd(127.92) === '$127.92', 'positive ROI format changed');
 assert_true(formatSignedUsd(-7.8) === '-$7.80', 'a loss should be -$7.80');
 assert_true(formatSignedUsd(3335.59) === '$3,335.59', 'large ROI should keep a thousands separator');

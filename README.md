@@ -35,7 +35,7 @@ php -S localhost:8080 -t public
 | URL | What it does |
 | --- | --- |
 | http://localhost:8080/ | Top 10 coins, ranked by the WhatToMine profitability score. Reuses `config/coins.json` while the file is under 60 seconds old. After that, `fetchMiningData()` refreshes it from `API_WHATTOMINE_URL`. A fresh cache that does not decode to a coin list renders as an empty list until that refresh. Non-numeric profitability or difficulty shows as n/a. |
-| http://localhost:8080/calculator.php | ROI form. Profitability comes from `config/coins.json`. A hardware preset fills hash rate and watts from `config/hardware.json`. Submit to print estimated daily profit. The server only calculates when the coin is listed and hash rate, power cost, wattage, and hardware cost are positive numbers. |
+| http://localhost:8080/calculator.php | ROI form. Profitability comes from `config/coins.json`. A hardware preset fills hash rate and watts from `config/hardware.json`. Submit to print estimated daily profit. The server only calculates when the coin is listed and hash rate, power cost, wattage, and hardware cost are positive numbers. A payback that would round to 0 days is shown in hours. |
 | http://localhost:8080/api/coins.php | Forces a refresh and returns JSON with `data` and `timestamp`. |
 
 `includes/api.php` defines `fetchMiningData()`. Executing that file on its own loads the function and exits. Refresh the cache by opening the home page or `/api/coins.php`. When that request fails, or the body has no coin list, a `config/coins.json` that already decodes to a list stays on disk, its 60-second timer is renewed, and that list is returned. The built-in coin list is written when the file is missing or does not decode to a list.

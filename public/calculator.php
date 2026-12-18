@@ -40,7 +40,7 @@ if ($isPost) {
         } else {
             $result = $profit;
             if ($result > 0) {
-                $breakEven = round($hardwareCost / $result, 1);
+                $breakEven = formatBreakEvenDays($hardwareCost, $result);
             } elseif ($result < 0) {
                 $resultTone = 'danger';
             }
@@ -153,7 +153,7 @@ if ($isPost) {
                     <div class="alert alert-<?php echo $resultTone; ?> mt-4 text-center">
                         <h5>Estimated Daily Profit: <span class="fw-bold text-<?php echo $resultTone; ?>"><?php echo formatSignedUsd($result); ?></span></h5>
                         <?php if ($breakEven !== ''): ?>
-                            <p>Break-Even Time: <span class="fw-bold"><?php echo $breakEven; ?> days</span></p>
+                            <p>Break-Even Time: <span class="fw-bold"><?php echo htmlspecialchars($breakEven, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></span></p>
                         <?php endif; ?>
                     </div>
                 <?php endif; ?>
