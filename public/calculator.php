@@ -6,6 +6,8 @@ require_once '../includes/html.php';
 
 $hardware = readConfigJson(CONFIG_DIR . '/hardware.json');
 $coins = readConfigJson(CONFIG_DIR . '/coins.json');
+$explorerHref = calculatorExplorerHref($coins, '');
+$explorerIsLink = $explorerHref !== '#';
 
 $result = '';
 $resultTone = 'success';
@@ -30,6 +32,8 @@ if ($isPost) {
     $powerUsage = positiveCalculatorNumber($fields['powerUsage']);
     $hardwareCost = positiveCalculatorNumber($fields['hardwareCost']);
     $profitPerDay = calculatorCoinProfit($coins, $fields['coin']);
+    $explorerHref = calculatorExplorerHref($coins, $fields['coin']);
+    $explorerIsLink = $explorerHref !== '#';
     if ($hashRate === null || $powerCost === null || $powerUsage === null || $hardwareCost === null || $profitPerDay === null) {
         $error = 'Enter a listed coin and positive numbers for hash rate, power cost, power usage, and hardware cost.';
     } else {
@@ -141,7 +145,11 @@ if ($isPost) {
                     </div>
                     <div class="col-12 text-center">
                         <button type="submit" class="btn btn-primary btn-lg cta-btn">Calculate</button>
-                        <a href="#" target="_blank" class="btn btn-secondary btn-lg explorer-btn" id="explorer_btn">Explorer</a>
+                        <?php if ($explorerIsLink): ?>
+                        <a href="<?php echo htmlspecialchars($explorerHref, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-lg explorer-btn" id="explorer_btn">Explorer</a>
+                        <?php else: ?>
+                        <a class="btn btn-secondary btn-lg explorer-btn disabled" id="explorer_btn" aria-disabled="true" role="link">Explorer</a>
+                        <?php endif; ?>
                     </div>
                 </form>
                 <?php if ($error !== ''): ?>
