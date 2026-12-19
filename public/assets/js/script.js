@@ -60,6 +60,37 @@ function findCoinCard(root, coin) {
     return null;
 }
 
+// The Explorer control used to start at href="#" with target=_blank, so a
+// click opened another copy of the calculator. Point it at a safe coin URL,
+// or take the link away when that URL was rejected.
+function syncExplorerButton(select) {
+    if (typeof document === 'undefined') {
+        return;
+    }
+    const btn = document.getElementById('explorer_btn');
+    if (!btn) {
+        return;
+    }
+    const option = select && select.options ? select.options[select.selectedIndex] : null;
+    const href = option ? option.getAttribute('data-href') : null;
+    const safe = typeof href === 'string' && /^https?:\/\//i.test(href) && href !== '#';
+    if (safe) {
+        btn.setAttribute('href', href);
+        btn.setAttribute('target', '_blank');
+        btn.setAttribute('rel', 'noopener noreferrer');
+        btn.removeAttribute('aria-disabled');
+        btn.removeAttribute('role');
+        btn.classList.remove('disabled');
+        return;
+    }
+    btn.removeAttribute('href');
+    btn.removeAttribute('target');
+    btn.removeAttribute('rel');
+    btn.setAttribute('aria-disabled', 'true');
+    btn.setAttribute('role', 'link');
+    btn.classList.add('disabled');
+}
+
 function applyCoinPoll(data) {
     const coins = data && data.data;
     if (!coins || typeof coins !== 'object') {
@@ -187,18 +218,11 @@ if (typeof document !== 'undefined') {
         }
 
         const coinSelector = document.getElementById('coin');
-        const selectedOption = coinSelector?.options[coinSelector.selectedIndex];
-        if (selectedOption) {
-            const dataHref = selectedOption.getAttribute('data-href');
-            document.getElementById('explorer_btn').href = dataHref;
-        }
-
-        if (document.getElementById('coin')) {
-            document.getElementById('coin').onchange = function () {
-                const selectedOption = this.options[this.selectedIndex];
-                const dataHref = selectedOption.getAttribute('data-href');
-                document.getElementById('explorer_btn').href = dataHref;
-            };
+        if (coinSelector) {
+            syncExplorerButton(coinSelector);
+            coinSelector.addEventListener('change', function () {
+                syncExplorerButton(this);
+            });
         }
     });
 }
@@ -207,6 +231,7 @@ if (typeof module !== 'undefined' && module.exports) {
     module.exports = {
         formatCoinNumber: formatCoinNumber,
         coinProfitabilityText: coinProfitabilityText,
-        coinDifficultyText: coinDifficultyText
+        coinDifficultyText: coinDifficultyText,
+        syncExplorerButton: syncExplorerButton
     };
 }

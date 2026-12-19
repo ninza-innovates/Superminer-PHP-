@@ -21,4 +21,31 @@ function httpUrlOrHash($link) {
     }
     return $link;
 }
+
+/**
+ * Explorer URL for the coin the calculator is showing.
+ * A fresh form leaves every option unselected, so the browser shows the
+ * first coin. A posted coin that is still listed stays selected. A missing
+ * or rejected link becomes "#" so the button can stay off a blank tab.
+ *
+ * @param mixed $coins
+ * @param mixed $selectedCoin
+ * @return string
+ */
+function calculatorExplorerHref($coins, $selectedCoin) {
+    if (!is_array($coins) || $coins === []) {
+        return '#';
+    }
+    $coin = null;
+    if (is_string($selectedCoin) && $selectedCoin !== '' && array_key_exists($selectedCoin, $coins)) {
+        $coin = $selectedCoin;
+    } else {
+        foreach ($coins as $name => $_) {
+            $coin = $name;
+            break;
+        }
+    }
+    $data = $coins[$coin] ?? null;
+    return httpUrlOrHash(is_array($data) ? ($data['link'] ?? null) : null);
+}
 ?>
