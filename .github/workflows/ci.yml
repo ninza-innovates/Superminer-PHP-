@@ -64,3 +64,6 @@ jobs:
 
       - name: Footer scroll test
         run: php tests/footer_scroll_test.php
+
+      - name: Explorer link test
+        run: php tests/explorer_link_test.php
